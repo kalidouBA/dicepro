@@ -54,21 +54,28 @@ A named list on success:
 with a leading \code{Mixture} column.}
 \item{frob_H}{Frobenius norm of \code{H}.}
 \item{var_H}{Variance of the unknown column of \code{H}.}
-\item{loss}{Gaussian log-likelihood (objective terms 1 + 2).}
-\item{frobNorm}{Objective term 1 (data-fit component).}
-\item{constNorm}{Objective term 2 (log-normalization component).}
+\item{loss}{Negative log-likelihood
+(\code{frobNorm + constNorm + logJacobian}).}
+\item{frobNorm}{Data-fit term \eqn{||R||_F^2 / (2\sigma^2)}, with
+\eqn{R} the arcsinh-transformed residuals.}
+\item{constNorm}{Log-normalization term
+\eqn{NG \log(2\pi\sigma^2) / 2}.}
+\item{logJacobian}{Log-Jacobian of the arcsinh transform,
+\eqn{\sum \log(1 + (WH^T - B)^2) / 2}.}
 \item{c1}{Penalty term 1 (linear Lagrangian).}
 \item{c2}{Penalty term 2 (quadratic penalty).}
 \item{objectiveValue}{Total objective value (\code{loss}).}
 \item{penalty}{Total penalty (\code{c1 + c2}).}
 \item{cvrge}{Convergence code from \code{lbfgsb3c}.}
-\item{constraint}{Absolute constraint violation: \eqn{|1 - \sum h_i|}.}
+\item{constraint}{Total sum-to-one violation before renormalization,
+\eqn{\sum_i |1 - \sum_k h_{ik}|}.}
 }
 Returns \code{NULL} when the optimizer fails or the solution is degenerate.
 }
 \description{
 Performs non-negative matrix factorization (NMF) using L-BFGS-B
-optimization. The objective combines a Gaussian log-likelihood with an
-augmented Lagrangian penalty that enforces the sum-to-one constraint on
-cell-type proportions.
+optimization. The objective combines the negative log-likelihood of the
+arcsinh-Gaussian residual model (including the log-Jacobian of the arcsinh
+transform) with an augmented Lagrangian penalty that enforces the
+sum-to-one constraint on cell-type proportions.
 }

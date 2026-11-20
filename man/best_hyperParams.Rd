@@ -15,9 +15,9 @@ least: \code{lambda_}, \code{gamma}, \code{frobNorm}, \code{constraint}.}
 
 \item{H}{List of \eqn{H} matrices, one per trial.}
 
-\item{constraint_threshold}{Numeric scalar. Maximum allowed
-\eqn{|1 - \text{constraint}|}; trials above this threshold are discarded
-(default \code{0.1}).}
+\item{constraint_threshold}{Numeric scalar. Maximum allowed total
+sum-to-one violation \code{constraint}; trials above this threshold are
+discarded (default \code{0.1}).}
 }
 \value{
 Named list, or \code{invisible(NULL)} when no valid configuration
@@ -36,9 +36,8 @@ survives filtering:
 Identifies the best \eqn{(\lambda, \gamma)} pair from a set of
 optimization trials by:
 \enumerate{
-\item Filtering trials where \eqn{|1 - \text{constraint}|} exceeds
-\code{constraint_threshold}.
-\item Computing \code{abs_constraint = |1 - constraint|}.
+\item Filtering trials whose total sum-to-one violation
+(\code{constraint}) exceeds \code{constraint_threshold}.
 \item Extracting the Pareto frontier (minimize \code{frobNorm} AND
 \code{abs_constraint}) via \code{KraljicMatrix::get_frontier}
 with \code{quadrant = "bottom.left"}.

@@ -406,9 +406,9 @@
 #'   \eqn{\gamma / \lambda} enforced when
 #'   \code{hspaceTechniqueChoose = "gamma_dominant"} (default \code{10}).
 #'   Ignored for other strategies.
-#' @param constraint_threshold Positive numeric. Maximum allowed deviation
-#'   from the constraint (|1 - constraint|) when filtering hyper-parameter
-#'   trials before Pareto selection (default \code{0.1}).
+#' @param constraint_threshold Positive numeric. Maximum allowed total
+#'   sum-to-one violation when filtering hyper-parameter trials before Pareto
+#'   selection (default \code{0.1}).
 #'   \describe{
 #'     \item{\code{0.05}}{Very strict (risk of no valid solution).}
 #'     \item{\code{0.1}}{Good trade-off between feasibility and robustness.}

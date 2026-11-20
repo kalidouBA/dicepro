@@ -8,7 +8,7 @@
 #
 # Pipeline:
 #   1. Filter valid hyper-parameter trials  (abs_constraint <= threshold)
-#   2. Compute constraint deviation         (abs_constraint = |1 - constraint|)
+#   2. Constraint deviation                 (abs_constraint = constraint)
 #   3. Extract Pareto frontier via KraljicMatrix::get_frontier
 #        objectives : minimize frobNorm (x)  AND  abs_constraint (y)
 #        → quadrant = "bottom.left"
@@ -188,11 +188,11 @@
     ggplot2::labs(
       title    = "Frobenius Norm vs Constraint Deviation \u2014 Pareto Frontier",
       subtitle = sprintf(
-        "Constraint threshold: |1 - constraint| <= %g",
+        "Constraint threshold: constraint <= %g",
         constraint_threshold
       ),
       x       = "Frobenius Norm (log10 scale)",
-      y       = "|1 - Constraint| (log10 scale)",
+      y       = "Sum-to-one violation (log10 scale)",
       caption = "Red diamonds: Pareto frontier -- Blue star: knee point"
     ) +
     ggplot2::theme_bw() +
@@ -233,9 +233,8 @@
 #' Identifies the best \eqn{(\lambda, \gamma)} pair from a set of
 #' optimization trials by:
 #' \enumerate{
-#'   \item Filtering trials where \eqn{|1 - \text{constraint}|} exceeds
-#'         \code{constraint_threshold}.
-#'   \item Computing \code{abs_constraint = |1 - constraint|}.
+#'   \item Filtering trials whose total sum-to-one violation
+#'         (\code{constraint}) exceeds \code{constraint_threshold}.
 #'   \item Extracting the Pareto frontier (minimize \code{frobNorm} AND
 #'         \code{abs_constraint}) via \code{KraljicMatrix::get_frontier}
 #'         with \code{quadrant = "bottom.left"}.
@@ -248,9 +247,9 @@
 #'   least: \code{lambda_}, \code{gamma}, \code{frobNorm}, \code{constraint}.
 #' @param W                    List of \eqn{W} matrices, one per trial.
 #' @param H                    List of \eqn{H} matrices, one per trial.
-#' @param constraint_threshold Numeric scalar. Maximum allowed
-#'   \eqn{|1 - \text{constraint}|}; trials above this threshold are discarded
-#'   (default \code{0.1}).
+#' @param constraint_threshold Numeric scalar. Maximum allowed total
+#'   sum-to-one violation \code{constraint}; trials above this threshold are
+#'   discarded (default \code{0.1}).
 #'
 #' @return Named list, or \code{invisible(NULL)} when no valid configuration
 #'   survives filtering:
@@ -293,7 +292,7 @@ best_hyperParams <- function(trials_df,
   trials_df$log_lambda     <- log10(trials_df$lambda_   + 1)
   trials_df$log_gamma      <- log10(trials_df$gamma     + 1)
   trials_df$log_frob       <- log10(trials_df$frobNorm)
-  trials_df$abs_constraint <- abs(1 - trials_df$constraint)
+  trials_df$abs_constraint <- abs(trials_df$constraint)
 
   # ── Constraint filter ───────────────────────────────────────────────────────
   trials_df <- trials_df[

@@ -27,9 +27,9 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// compute_obj_term1_eigen_fast
-double compute_obj_term1_eigen_fast(const Eigen::MatrixXd& W, const Eigen::MatrixXd& H, const Eigen::MatrixXd& B, double sigma);
-RcppExport SEXP _dicepro_compute_obj_term1_eigen_fast(SEXP WSEXP, SEXP HSEXP, SEXP BSEXP, SEXP sigmaSEXP) {
+// compute_obj_terms_eigen
+Eigen::Vector2d compute_obj_terms_eigen(const Eigen::MatrixXd& W, const Eigen::MatrixXd& H, const Eigen::MatrixXd& B, double sigma);
+RcppExport SEXP _dicepro_compute_obj_terms_eigen(SEXP WSEXP, SEXP HSEXP, SEXP BSEXP, SEXP sigmaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -37,14 +37,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type H(HSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type B(BSEXP);
     Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_obj_term1_eigen_fast(W, H, B, sigma));
+    rcpp_result_gen = Rcpp::wrap(compute_obj_terms_eigen(W, H, B, sigma));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
     {"_dicepro_compute_grad_eigen_fast", (DL_FUNC) &_dicepro_compute_grad_eigen_fast, 6},
-    {"_dicepro_compute_obj_term1_eigen_fast", (DL_FUNC) &_dicepro_compute_obj_term1_eigen_fast, 4},
+    {"_dicepro_compute_obj_terms_eigen", (DL_FUNC) &_dicepro_compute_obj_terms_eigen, 4},
     {NULL, NULL, 0}
 };
 

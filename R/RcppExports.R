@@ -5,7 +5,7 @@ compute_grad_eigen_fast <- function(W, H, B, sigma, lambda, gamma) {
     .Call(`_dicepro_compute_grad_eigen_fast`, W, H, B, sigma, lambda, gamma)
 }
 
-compute_obj_term1_eigen_fast <- function(W, H, B, sigma) {
-    .Call(`_dicepro_compute_obj_term1_eigen_fast`, W, H, B, sigma)
+compute_obj_terms_eigen <- function(W, H, B, sigma) {
+    .Call(`_dicepro_compute_obj_terms_eigen`, W, H, B, sigma)
 }
 

@@ -27,8 +27,11 @@ Eigen::VectorXd compute_grad_eigen_fast(const Eigen::MatrixXd& W,
   // Compute element-wise denominator: sqrt(1 + res^2)
   Eigen::MatrixXd denom = (1.0 + res.array().square()).sqrt().matrix();
 
-  // Compute temp = asr / (denom * sigma^2)
-  Eigen::MatrixXd temp = asr.array() / (denom.array() * sigma2);
+  // Derivative of the data-fit terms with respect to the residuals:
+  //   asinh(res) / (sigma^2 * sqrt(1 + res^2))   (arcsinh-Gaussian term)
+  //   + res / (1 + res^2)                         (log-Jacobian term)
+  Eigen::MatrixXd temp = asr.array() / (denom.array() * sigma2) +
+    res.array() / denom.array().square();
 
   // Compute grad_sigma = (-1/sigma^3)*sum(asr^2) + (n_gene*n_sample)/sigma
   double grad_sigma = (-1.0 / sigma3) * asr.array().square().sum() + (n_gene * n_sample) / sigma;

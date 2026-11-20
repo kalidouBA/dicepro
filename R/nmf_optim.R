@@ -5,7 +5,7 @@
 # Private fns : .norm_frob(), .truncate2()
 #
 # Rcpp entry points used (defined in src/):
-#   compute_obj_term1_eigen_fast()
+#   compute_obj_terms_eigen()
 #   compute_grad_eigen_fast()
 # =============================================================================
 
@@ -17,9 +17,10 @@
 #' NMF with L-BFGS-B optimization
 #'
 #' Performs non-negative matrix factorization (NMF) using L-BFGS-B
-#' optimization. The objective combines a Gaussian log-likelihood with an
-#' augmented Lagrangian penalty that enforces the sum-to-one constraint on
-#' cell-type proportions.
+#' optimization. The objective combines the negative log-likelihood of the
+#' arcsinh-Gaussian residual model (including the log-Jacobian of the arcsinh
+#' transform) with an augmented Lagrangian penalty that enforces the
+#' sum-to-one constraint on cell-type proportions.
 #'
 #' @param r_dataset  Named list with three elements:
 #' \describe{
@@ -53,15 +54,21 @@
 #'     with a leading \code{Mixture} column.}
 #'   \item{frob_H}{Frobenius norm of \code{H}.}
 #'   \item{var_H}{Variance of the unknown column of \code{H}.}
-#'   \item{loss}{Gaussian log-likelihood (objective terms 1 + 2).}
-#'   \item{frobNorm}{Objective term 1 (data-fit component).}
-#'   \item{constNorm}{Objective term 2 (log-normalization component).}
+#'   \item{loss}{Negative log-likelihood
+#'     (\code{frobNorm + constNorm + logJacobian}).}
+#'   \item{frobNorm}{Data-fit term \eqn{||R||_F^2 / (2\sigma^2)}, with
+#'     \eqn{R} the arcsinh-transformed residuals.}
+#'   \item{constNorm}{Log-normalization term
+#'     \eqn{NG \log(2\pi\sigma^2) / 2}.}
+#'   \item{logJacobian}{Log-Jacobian of the arcsinh transform,
+#'     \eqn{\sum \log(1 + (WH^T - B)^2) / 2}.}
 #'   \item{c1}{Penalty term 1 (linear Lagrangian).}
 #'   \item{c2}{Penalty term 2 (quadratic penalty).}
 #'   \item{objectiveValue}{Total objective value (\code{loss}).}
 #'   \item{penalty}{Total penalty (\code{c1 + c2}).}
 #'   \item{cvrge}{Convergence code from \code{lbfgsb3c}.}
-#'   \item{constraint}{Absolute constraint violation: \eqn{|1 - \sum h_i|}.}
+#'   \item{constraint}{Total sum-to-one violation before renormalization,
+#'     \eqn{\sum_i |1 - \sum_k h_{ik}|}.}
 #' }
 #' Returns \code{NULL} when the optimizer fails or the solution is degenerate.
 #'
@@ -113,13 +120,13 @@ nmf_lbfgsb <- function(r_dataset,
     )
     sigma_loc <- theta[length(theta)]
 
-    obj1 <- compute_obj_term1_eigen_fast(W, H_loc, B, sigma_loc)
+    obj_data <- compute_obj_terms_eigen(W, H_loc, B, sigma_loc)
     obj2 <- (N_sample * N_gene / 2) * log(2 * pi * sigma_loc^2)
     h_H  <- rowSums(H_loc) - 1
-    obj3 <- lambda_par %*% h_H
+    obj3 <- sum(lambda_par * h_H)
     obj4 <- (gamma_par / 2) * sum(h_H^2)
 
-    obj1 + obj2 + obj3 + obj4
+    return(sum(obj_data) + obj2 + obj3 + obj4)
   }
 
   # ---- Gradient function ---------------------------------------------------
@@ -131,7 +138,8 @@ nmf_lbfgsb <- function(r_dataset,
     )
     sigma_loc <- theta[length(theta)]
 
-    compute_grad_eigen_fast(W, H_loc, B, sigma_loc, lambda_par, gamma_par)
+    return(compute_grad_eigen_fast(W, H_loc, B, sigma_loc, lambda_par,
+                                   gamma_par))
   }
 
   # ---- Optimise ------------------------------------------------------------
@@ -185,8 +193,8 @@ nmf_lbfgsb <- function(r_dataset,
   }
 
   # ---- Constraint satisfaction ---------------------------------------------
-  h_H         <- abs(rowSums(H_opt) - 1)
-  constraints <- sum(h_H)
+  h_H        <- rowSums(H_opt) - 1
+  constraint <- sum(abs(h_H))
 
   # ---- Rebuild H as data.frame with Mixture column -------------------------
   H_opt[H_opt < 0] <- 0
@@ -199,28 +207,31 @@ nmf_lbfgsb <- function(r_dataset,
 
 
   # ---- Final objective decomposition ---------------------------------------
-  obj1 <- compute_obj_term1_eigen_fast(W_opt, H_opt, B, sigma_opt)
+  obj_data <- compute_obj_terms_eigen(W_opt, H_opt, B, sigma_opt)
+  obj1 <- obj_data[1L]
+  obj_jac <- obj_data[2L]
   obj2 <- (N_sample * N_gene / 2) * log(2 * pi * sigma_opt^2)
   obj3 <- sum(lambda_par * h_H)
   obj4 <- (gamma_par / 2) * sum(h_H^2)
 
-  list(
+  return(list(
     W              = W_opt,
     frob_W         = frob_W,
     var_W          = var_W,
     H              = H_df,
     frob_H         = frob_H,
     var_H          = var_H,
-    loss           = obj1 + obj2,
+    loss           = obj1 + obj2 + obj_jac,
     frobNorm       = obj1,
     constNorm      = obj2,
+    logJacobian    = obj_jac,
     c1             = obj3,
     c2             = obj4,
-    objectiveValue = obj1 + obj2,
+    objectiveValue = obj1 + obj2 + obj_jac,
     penalty        = obj3 + obj4,
     cvrge          = result$convergence,
-    constraint     = abs(1 - constraints)
-  )
+    constraint     = constraint
+  ))
 }
 
 
