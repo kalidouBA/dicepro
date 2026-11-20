@@ -27,17 +27,21 @@ export(simulation)
 export(simulation_bluecode)
 import(ggplot2)
 importFrom(Rcpp,sourceCpp)
-importFrom(patchwork,plot_annotation)
-importFrom(patchwork,plot_layout)
-importFrom(patchwork,wrap_plots)
-importFrom(stats,aggregate)
-importFrom(stats,cor)
-importFrom(stats,pnorm)
-importFrom(stats,qpois)
-importFrom(stats,quantile)
-importFrom(stats,rbinom)
-importFrom(stats,rnorm)
-importFrom(stats,runif)
-importFrom(stats,sd)
+importFrom(patchwork,
+  plot_annotation,
+  plot_layout,
+  wrap_plots
+)
+importFrom(stats,
+  aggregate,
+  cor,
+  pnorm,
+  qpois,
+  quantile,
+  rbinom,
+  rnorm,
+  runif,
+  sd
+)
 importFrom(utils,capture.output)
 useDynLib(dicepro, .registration = TRUE)
