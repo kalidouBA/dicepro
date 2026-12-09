@@ -41,7 +41,9 @@ Imports:
     lme4,
     e1071,
     preprocessCore,
-    parallel
+    parallel,
+    nnls,
+    quadprog
 Suggests:
     knitr,
     rmarkdown,
